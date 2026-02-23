@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>רשימת אריזה לטיסה ✈️</title>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;700;800;900&family=Noto+Sans+Hebrew:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface-hover: #222633;
+    --border: #2a2e3d;
+    --text: #e8eaf0;
+    --text-muted: #8b90a0;
+    --michael-accent: #6c9fff;
+    --michael-bg: rgba(108,159,255,0.08);
+    --michael-glow: rgba(108,159,255,0.25);
+    --michael-border: rgba(108,159,255,0.2);
+    --michael-check: rgba(108,159,255,0.15);
+    --sheli-accent: #ff8ec4;
+    --sheli-bg: rgba(255,142,196,0.08);
+    --sheli-glow: rgba(255,142,196,0.25);
+    --sheli-border: rgba(255,142,196,0.2);
+    --sheli-check: rgba(255,142,196,0.15);
+    --sean-accent: #7edba0;
+    --sean-bg: rgba(126,219,160,0.08);
+    --sean-glow: rgba(126,219,160,0.25);
+    --sean-border: rgba(126,219,160,0.2);
+    --sean-check: rgba(126,219,160,0.15);
+    --radius: 16px;
+    --radius-sm: 10px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'Noto Sans Hebrew', 'Rubik', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow-x: hidden;
+  }
+
+  .app { max-width: 520px; margin: 0 auto; padding: 20px 16px 80px; }
+
+  /* LOADING */
+  .loading-screen {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    height: 100dvh;
+  }
+  .loading-screen .spinner { font-size: 48px; animation: spin 1.5s ease-in-out infinite; }
+  .loading-screen p { color: var(--text-muted); font-size: 15px; margin-top: 16px; }
+  @keyframes spin { 0%,100%{transform:rotate(0deg)} 50%{transform:rotate(15deg)} }
+
+  /* SYNC BADGE */
+  .sync-badge {
+    position: fixed;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 6px 16px;
+    font-size: 12px;
+    color: var(--text-muted);
+    z-index: 100;
+    display: none;
+    align-items: center;
+    gap: 6px;
+    animation: fadeIn 0.3s;
+  }
+  .sync-badge.visible { display: flex; }
+  .sync-badge .dot { animation: pulse 1s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+  @keyframes fadeIn { from{opacity:0;transform:translateX(-50%) translateY(-8px)} to{opacity:1;transform:translateX(-50%) translateY(0)} }
+
+  /* HOME */
+  .home-header { text-align: center; padding: 40px 0 28px; }
+  .home-header .icon { font-size: 52px; display: block; margin-bottom: 14px; animation: float 3s ease-in-out infinite; }
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+  .home-header h1 {
+    font-family: 'Rubik', sans-serif;
+    font-weight: 800;
+    font-size: 28px;
+    background: linear-gradient(135deg, var(--michael-accent), var(--sheli-accent), var(--sean-accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .home-header .subtitle { color: var(--text-muted); font-size: 14px; margin-top: 6px; }
+  .home-header .sync-note { margin-top: 12px; font-size: 12px; color: var(--michael-accent); opacity: 0.7; }
+
+  /* STATS */
+  .stats-row { display: flex; gap: 8px; margin-bottom: 24px; }
+  .stat-pill {
+    flex: 1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    text-align: center;
+  }
+  .stat-num { display: block; font-size: 20px; font-weight: 700; font-family: 'Rubik', sans-serif; margin-bottom: 2px; }
+  .stat-label { font-size: 11px; color: var(--text-muted); }
+
+  /* PERSON CARDS */
+  .cards-col { display: flex; flex-direction: column; gap: 14px; }
+  .person-card {
+    border-radius: var(--radius);
+    padding: 22px 20px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border: 1px solid;
+    animation: cardIn 0.5s ease-out both;
+  }
+  .person-card:nth-child(1) { animation-delay: 0.05s; }
+  .person-card:nth-child(2) { animation-delay: 0.12s; }
+  .person-card:nth-child(3) { animation-delay: 0.19s; }
+  @keyframes cardIn { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+  .person-card:hover { transform: translateY(-3px); }
+  .person-card:active { transform: scale(0.98); }
+
+  .person-card[data-p="michael"] { background: var(--michael-bg); border-color: var(--michael-border); }
+  .person-card[data-p="sheli"]   { background: var(--sheli-bg);   border-color: var(--sheli-border); }
+  .person-card[data-p="sean"]    { background: var(--sean-bg);    border-color: var(--sean-border); }
+  .person-card[data-p="michael"]:hover { box-shadow: 0 8px 30px var(--michael-glow); border-color: var(--michael-accent); }
+  .person-card[data-p="sheli"]:hover   { box-shadow: 0 8px 30px var(--sheli-glow);   border-color: var(--sheli-accent); }
+  .person-card[data-p="sean"]:hover    { box-shadow: 0 8px 30px var(--sean-glow);    border-color: var(--sean-accent); }
+
+  .card-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .card-identity { display: flex; align-items: center; gap: 14px; }
+  .card-emoji {
+    font-size: 32px; width: 52px; height: 52px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 14px;
+  }
+  .person-card[data-p="michael"] .card-emoji { background: var(--michael-check); }
+  .person-card[data-p="sheli"]   .card-emoji { background: var(--sheli-check); }
+  .person-card[data-p="sean"]    .card-emoji { background: var(--sean-check); }
+
+  .card-name { font-family: 'Rubik', sans-serif; font-weight: 700; font-size: 20px; }
+  .person-card[data-p="michael"] .card-name { color: var(--michael-accent); }
+  .person-card[data-p="sheli"]   .card-name { color: var(--sheli-accent); }
+  .person-card[data-p="sean"]    .card-name { color: var(--sean-accent); }
+
+  .card-arrow { font-size: 22px; color: var(--text-muted); transition: transform 0.3s; }
+  .person-card:hover .card-arrow { transform: translateX(-4px); }
+
+  .card-progress { display: flex; align-items: center; gap: 12px; }
+  .card-progress-bar { flex: 1; height: 6px; background: rgba(255,255,255,0.06); border-radius: 6px; overflow: hidden; }
+  .card-progress-fill { height: 100%; border-radius: 6px; transition: width 0.4s ease; }
+  .person-card[data-p="michael"] .card-progress-fill { background: var(--michael-accent); }
+  .person-card[data-p="sheli"]   .card-progress-fill { background: var(--sheli-accent); }
+  .person-card[data-p="sean"]    .card-progress-fill { background: var(--sean-accent); }
+  .card-progress-text { font-size: 13px; color: var(--text-muted); white-space: nowrap; min-width: 65px; text-align: left; }
+
+  /* DETAIL SCREEN */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  .detail-header { display: flex; align-items: center; gap: 14px; padding: 20px 0 20px; animation: slideIn 0.35s ease-out; }
+  @keyframes slideIn { from{opacity:0;transform:translateX(-20px)} to{opacity:1;transform:translateX(0)} }
+
+  .back-btn {
+    width: 42px; height: 42px; border-radius: 12px;
+    border: 1px solid var(--border); background: var(--surface);
+    color: var(--text); font-size: 20px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s; flex-shrink: 0;
+  }
+  .back-btn:hover { background: var(--surface-hover); }
+
+  .detail-title-section { display: flex; align-items: center; gap: 12px; flex: 1; }
+  .detail-emoji {
+    font-size: 28px; width: 44px; height: 44px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 12px;
+  }
+  .detail-name { font-family: 'Rubik', sans-serif; font-weight: 800; font-size: 24px; }
+
+  .detail-progress { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; animation: slideIn 0.4s ease-out; }
+  .detail-progress-bar { flex: 1; height: 6px; background: rgba(255,255,255,0.06); border-radius: 6px; overflow: hidden; }
+  .detail-progress-fill { height: 100%; border-radius: 6px; transition: width 0.4s ease; }
+  .detail-progress-text { font-size: 13px; color: var(--text-muted); min-width: 36px; }
+
+  .detail-stats { animation: slideIn 0.45s ease-out; }
+
+  /* FILTER */
+  .filter-bar {
+    display: flex; gap: 6px; margin-bottom: 16px;
+    background: var(--surface); border-radius: var(--radius);
+    padding: 5px; border: 1px solid var(--border);
+    animation: slideIn 0.5s ease-out;
+  }
+  .filter-btn {
+    flex: 1; padding: 9px 10px; border: none; border-radius: var(--radius-sm);
+    background: transparent; color: var(--text-muted);
+    font-family: 'Noto Sans Hebrew', sans-serif;
+    font-size: 13px; font-weight: 500; cursor: pointer; transition: all 0.25s;
+  }
+  .filter-btn.active { background: var(--surface-hover); color: var(--text); box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
+
+  /* ADD ROW */
+  .add-row {
+    display: flex; gap: 8px; margin-bottom: 16px;
+    animation: slideIn 0.55s ease-out;
+  }
+  .add-input {
+    flex: 1; background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 12px 16px; color: var(--text);
+    font-family: 'Noto Sans Hebrew', sans-serif; font-size: 15px;
+    outline: none; transition: border-color 0.2s;
+  }
+  .add-input::placeholder { color: var(--text-muted); opacity: 0.5; }
+  .add-btn {
+    width: 46px; height: 46px; border: none; border-radius: var(--radius-sm);
+    font-size: 22px; cursor: pointer; display: flex; align-items: center;
+    justify-content: center; color: white; transition: all 0.2s; flex-shrink: 0;
+  }
+  .add-btn:hover { transform: scale(1.05); }
+  .add-btn:active { transform: scale(0.95); }
+
+  /* ITEMS */
+  .items-container {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); overflow: hidden;
+    animation: slideIn 0.6s ease-out;
+  }
+  .item {
+    display: flex; align-items: center; gap: 14px; padding: 14px 16px;
+    border-bottom: 1px solid rgba(42,46,61,0.5);
+    cursor: pointer; transition: all 0.2s;
+    animation: itemIn 0.3s ease-out both;
+  }
+  @keyframes itemIn { from{opacity:0;transform:translateX(10px)} to{opacity:1;transform:translateX(0)} }
+  .item:last-child { border-bottom: none; }
+  .item:hover { background: var(--surface-hover); }
+  .item.packed { background: rgba(126,219,160,0.04); }
+  .item.packed .item-text { text-decoration: line-through; color: var(--text-muted); }
+
+  .item-checkbox {
+    width: 24px; height: 24px; border-radius: 8px;
+    border: 2px solid var(--border); display: flex; align-items: center;
+    justify-content: center; flex-shrink: 0; transition: all 0.25s;
+    font-size: 13px; font-weight: 700;
+  }
+  .item.packed .item-checkbox { color: var(--bg); }
+
+  .item-text { flex: 1; font-size: 15px; transition: all 0.25s; }
+
+  .item-delete {
+    opacity: 0; border: none; background: none; color: #ff6b6b;
+    font-size: 17px; cursor: pointer; padding: 4px 8px;
+    border-radius: 6px; transition: all 0.2s;
+  }
+  .item:hover .item-delete { opacity: 0.5; }
+  .item-delete:hover { opacity: 1 !important; background: rgba(255,107,107,0.1); }
+
+  /* Mobile: always show delete */
+  @media (hover: none) {
+    .item-delete { opacity: 0.4 !important; }
+  }
+
+  .empty-state { padding: 40px 16px; text-align: center; color: var(--text-muted); font-size: 14px; }
+  .empty-icon { font-size: 40px; display: block; margin-bottom: 10px; opacity: 0.5; }
+
+  /* Color classes for detail screen */
+  .theme-michael .detail-emoji { background: var(--michael-check); }
+  .theme-michael .detail-name { color: var(--michael-accent); }
+  .theme-michael .detail-progress-fill { background: var(--michael-accent); }
+  .theme-michael .add-input:focus { border-color: var(--michael-accent); }
+  .theme-michael .add-btn { background: var(--michael-accent); }
+  .theme-michael .item.packed .item-checkbox { border-color: var(--michael-accent); background: var(--michael-accent); }
+
+  .theme-sheli .detail-emoji { background: var(--sheli-check); }
+  .theme-sheli .detail-name { color: var(--sheli-accent); }
+  .theme-sheli .detail-progress-fill { background: var(--sheli-accent); }
+  .theme-sheli .add-input:focus { border-color: var(--sheli-accent); }
+  .theme-sheli .add-btn { background: var(--sheli-accent); }
+  .theme-sheli .item.packed .item-checkbox { border-color: var(--sheli-accent); background: var(--sheli-accent); }
+
+  .theme-sean .detail-emoji { background: var(--sean-check); }
+  .theme-sean .detail-name { color: var(--sean-accent); }
+  .theme-sean .detail-progress-fill { background: var(--sean-accent); }
+  .theme-sean .add-input:focus { border-color: var(--sean-accent); }
+  .theme-sean .add-btn { background: var(--sean-accent); }
+  .theme-sean .item.packed .item-checkbox { border-color: var(--sean-accent); background: var(--sean-accent); }
+</style>
+</head>
+<body>
+
+<div class="sync-badge" id="syncBadge"><span class="dot">🔄</span> מסנכרן...</div>
+
+<div class="app" id="app">
+  <!-- Loading -->
+  <div class="loading-screen" id="loadingScreen">
+    <div class="spinner">✈️</div>
+    <p>טוען רשימה...</p>
+  </div>
+</div>
+
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+<script>
+// Firebase config - using a public demo-friendly setup
+const firebaseConfig = {
+  apiKey: "AIzaSyBxEBN6MNQgz1DVFHrNSlqcoMbceKTjaEQ",
+  authDomain: "packing-list-sync-app.firebaseapp.com",
+  databaseURL: "https://packing-list-sync-app-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "packing-list-sync-app",
+  storageBucket: "packing-list-sync-app.firebasestorage.app",
+  messagingSenderId: "1098171865498",
+  appId: "1:1098171865498:web:c77a14524c7afdbc9cc82c"
+};
+
+// Try Firebase, fallback to localStorage
+let db = null;
+let useFirebase = false;
+let dataRef = null;
+
+try {
+  firebase.initializeApp(firebaseConfig);
+  db = firebase.database();
+  dataRef = db.ref('packing-list-crans-montana');
+  useFirebase = true;
+} catch(e) {
+  console.log('Firebase unavailable, using localStorage');
+}
+
+const STORAGE_KEY = 'packing-list-crans-v3';
+
+const people = [
+  { id: 'michael', name: 'מיכאל', emoji: '👨' },
+  { id: 'sheli',   name: 'שלי',   emoji: '👩' },
+  { id: 'sean',    name: 'שון',   emoji: '👶' },
+];
+
+let appData = null;
+let currentPerson = null;
+let currentFilter = 'all';
+
+function defaultData() {
+  const d = {};
+  people.forEach(p => d[p.id] = []);
+  return d;
+}
+
+function showSync() {
+  const b = document.getElementById('syncBadge');
+  b.classList.add('visible');
+  clearTimeout(b._t);
+  b._t = setTimeout(() => b.classList.remove('visible'), 1200);
+}
+
+// ---- STORAGE ----
+function saveData(newData) {
+  appData = newData;
+  showSync();
+  if (useFirebase && dataRef) {
+    dataRef.set(newData);
+  } else {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(newData));
+  }
+}
+
+function loadDataLocal() {
+  try {
+    const s = localStorage.getItem(STORAGE_KEY);
+    if (s) return JSON.parse(s);
+  } catch(e) {}
+  return defaultData();
+}
+
+// ---- STATS ----
+function globalStats() {
+  let total = 0, packed = 0;
+  people.forEach(p => (appData[p.id] || []).forEach(i => { total++; if (i.packed) packed++; }));
+  return { total, packed, remaining: total - packed };
+}
+
+function personStats(id) {
+  const items = appData[id] || [];
+  const packed = items.filter(i => i.packed).length;
+  return { total: items.length, packed, remaining: items.length - packed };
+}
+
+// ---- RENDER HOME ----
+function renderHome() {
+  const gs = globalStats();
+  const app = document.getElementById('app');
+  app.innerHTML = `
+    <div class="screen active" id="homeScreen">
+      <div class="home-header">
+        <span class="icon">✈️</span>
+        <h1>רשימת אריזה לנסיעה</h1>
+        <p class="subtitle">Crans-Montana 🏔️⛷️</p>
+        <div class="sync-note">🔗 מסונכרן בין מכשירים</div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-pill">
+          <span class="stat-num" style="color:#e8eaf0">${gs.total}</span>
+          <span class="stat-label">סה״כ פריטים</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-num" style="color:#7edba0">${gs.packed}</span>
+          <span class="stat-label">נארזו</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-num" style="color:#ff6b6b">${gs.remaining}</span>
+          <span class="stat-label">נותרו</span>
+        </div>
+      </div>
+
+      <div class="cards-col">
+        ${people.map(p => {
+          const s = personStats(p.id);
+          const pct = s.total > 0 ? (s.packed / s.total * 100) : 0;
+          return `
+            <div class="person-card" data-p="${p.id}" onclick="openPerson('${p.id}')">
+              <div class="card-top">
+                <div class="card-identity">
+                  <span class="card-emoji">${p.emoji}</span>
+                  <span class="card-name">${p.name}</span>
+                </div>
+                <span class="card-arrow">←</span>
+              </div>
+              <div class="card-progress">
+                <div class="card-progress-bar">
+                  <div class="card-progress-fill" style="width:${pct}%"></div>
+                </div>
+                <span class="card-progress-text">${s.packed}/${s.total} נארזו</span>
+              </div>
+            </div>`;
+        }).join('')}
+      </div>
+    </div>
+  `;
+}
+
+// ---- RENDER DETAIL ----
+function renderDetail() {
+  if (!currentPerson) return;
+  const p = people.find(x => x.id === currentPerson);
+  const s = personStats(currentPerson);
+  const items = appData[currentPerson] || [];
+  const pct = s.total > 0 ? (s.packed / s.total * 100) : 0;
+
+  const filtered = items.filter(i => {
+    if (currentFilter === 'packed') return i.packed;
+    if (currentFilter === 'unpacked') return !i.packed;
+    return true;
+  });
+
+  const app = document.getElementById('app');
+  app.innerHTML = `
+    <div class="screen active theme-${currentPerson}" id="detailScreen">
+      <div class="detail-header">
+        <button class="back-btn" onclick="goHome()">→</button>
+        <div class="detail-title-section">
+          <span class="detail-emoji">${p.emoji}</span>
+          <span class="detail-name">${p.name}</span>
+        </div>
+      </div>
+
+      <div class="detail-progress">
+        <div class="detail-progress-bar">
+          <div class="detail-progress-fill" style="width:${pct}%"></div>
+        </div>
+        <span class="detail-progress-text">${Math.round(pct)}%</span>
+      </div>
+
+      <div class="stats-row detail-stats">
+        <div class="stat-pill">
+          <span class="stat-num" style="color:#e8eaf0">${s.total}</span>
+          <span class="stat-label">סה״כ</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-num" style="color:#7edba0">${s.packed}</span>
+          <span class="stat-label">נארזו</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-num" style="color:#ff6b6b">${s.remaining}</span>
+          <span class="stat-label">נותרו</span>
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <button class="filter-btn ${currentFilter==='all'?'active':''}" onclick="setFilter('all')">הכל</button>
+        <button class="filter-btn ${currentFilter==='unpacked'?'active':''}" onclick="setFilter('unpacked')">🔴 לא נארז</button>
+        <button class="filter-btn ${currentFilter==='packed'?'active':''}" onclick="setFilter('packed')">✅ נארז</button>
+      </div>
+
+      <div class="add-row">
+        <input type="text" class="add-input" id="addInput" placeholder="הוסף פריט חדש..."
+          onkeydown="if(event.key==='Enter')addItem()" />
+        <button class="add-btn" onclick="addItem()">+</button>
+      </div>
+
+      <div class="items-container">
+        ${filtered.length === 0 ? `
+          <div class="empty-state">
+            <span class="empty-icon">${items.length === 0 ? '📝' : (currentFilter === 'packed' ? '📦' : '🎉')}</span>
+            ${items.length === 0 ? 'עדיין אין פריטים, התחילו להוסיף!' : (currentFilter === 'packed' ? 'אין פריטים שנארזו' : 'הכל נארז!')}
+          </div>
+        ` : filtered.map((item, i) => `
+          <div class="item ${item.packed ? 'packed' : ''}" style="animation-delay:${i*0.03}s"
+            onclick="toggleItem(${item.id})">
+            <div class="item-checkbox">${item.packed ? '✓' : ''}</div>
+            <span class="item-text">${escHtml(item.text)}</span>
+            <button class="item-delete" onclick="event.stopPropagation();deleteItem(${item.id})">✕</button>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+
+  setTimeout(() => {
+    const inp = document.getElementById('addInput');
+    if (inp) inp.focus();
+  }, 100);
+}
+
+function escHtml(s) {
+  const d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+// ---- ACTIONS ----
+function openPerson(id) {
+  currentPerson = id;
+  currentFilter = 'all';
+  renderDetail();
+}
+
+function goHome() {
+  currentPerson = null;
+  renderHome();
+}
+
+function setFilter(f) {
+  currentFilter = f;
+  renderDetail();
+}
+
+function addItem() {
+  const input = document.getElementById('addInput');
+  if (!input) return;
+  const text = input.value.trim();
+  if (!text || !currentPerson) return;
+  const newData = JSON.parse(JSON.stringify(appData));
+  if (!newData[currentPerson]) newData[currentPerson] = [];
+  newData[currentPerson].push({ text, packed: false, id: Date.now() });
+  saveData(newData);
+  renderDetail();
+}
+
+function toggleItem(itemId) {
+  const newData = JSON.parse(JSON.stringify(appData));
+  const items = newData[currentPerson] || [];
+  const item = items.find(i => i.id === itemId);
+  if (item) {
+    item.packed = !item.packed;
+    saveData(newData);
+    renderDetail();
+  }
+}
+
+function deleteItem(itemId) {
+  const newData = JSON.parse(JSON.stringify(appData));
+  newData[currentPerson] = (newData[currentPerson] || []).filter(i => i.id !== itemId);
+  saveData(newData);
+  renderDetail();
+}
+
+// ---- INIT ----
+function init(initialData) {
+  appData = initialData || defaultData();
+  // Ensure all people exist
+  people.forEach(p => { if (!appData[p.id]) appData[p.id] = []; });
+  document.getElementById('loadingScreen')?.remove();
+  renderHome();
+}
+
+if (useFirebase && dataRef) {
+  // Listen for real-time changes
+  dataRef.on('value', (snapshot) => {
+    const val = snapshot.val();
+    if (!appData) {
+      init(val);
+    } else {
+      const newData = val || defaultData();
+      people.forEach(p => { if (!newData[p.id]) newData[p.id] = []; });
+      // Only update if data actually changed (from another device)
+      if (JSON.stringify(newData) !== JSON.stringify(appData)) {
+        appData = newData;
+        if (currentPerson) {
+          renderDetail();
+        } else {
+          renderHome();
+        }
+      }
+    }
+  }, (error) => {
+    console.log('Firebase error, falling back to localStorage', error);
+    useFirebase = false;
+    init(loadDataLocal());
+  });
+
+  // Timeout fallback
+  setTimeout(() => {
+    if (!appData) {
+      console.log('Firebase timeout, falling back to localStorage');
+      useFirebase = false;
+      init(loadDataLocal());
+    }
+  }, 5000);
+} else {
+  init(loadDataLocal());
+}
+</script>
+
+</body>
+</html>
